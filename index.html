@@ -19,7 +19,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hidden{display:none!important}
-.top{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 28px;padding:12px 0;background:var(--bg)}
+.top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 32px));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0;padding:12px 0;background:var(--bg)}
+.app{padding-top:76px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;font-size:12px}
 .brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:15px}
 .live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.12em}
@@ -157,7 +158,8 @@ button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;
 @media(max-width:620px){
  body{padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))}
  .app{width:100%}
- .top{gap:12px;margin-bottom:20px}
+ .top{width:calc(100% - 24px);gap:12px}
+ .app{padding-top:132px}
  .brand{font-size:11px}
  .tabs{display:flex;width:100%;order:3}
  .tab-btn{flex:1;min-height:44px;padding:10px 6px;font-size:10px}
