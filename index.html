@@ -515,7 +515,7 @@ function renderTracker(){
   const view=S.opts.sortDone?[...hs].sort((a,b)=>(a.days.includes(t)||!due(a,t))-(b.days.includes(t)||!due(b,t))):hs;
   $("list").innerHTML=view.map(h=>{
     const s=streak(h),set=new Set(h.days);
-    return `<div class="row"><div class="hname"><span class="ico">${ic(h.icon)}</span><span class="nm">${esc(h.name)}${schedLabel(h)?`<small class="sch">${schedLabel(h)}</small>`:""}</span></div><div class="cells">${days.map(x=>{const k=iso(x),on=set.has(k),off=!on&&!due(h,k);
+    return `<div class="row"><div class="hname"><span class="ico">${ic(h.icon)}</span><span class="nm">${esc(h.name)}${schedLabel(h)?`<small class="sch">${schedLabel(h)}</small>`:""}</span></div><div class="cells">${days.map(x=>{const k=iso(x),on=set.has(k),off=!due(h,k);
       return `<button type="button" class="cell${on?" on":""}${k===t?" tdy":""}${off?" off":""}" data-id="${esc(h.id)}" data-d="${k}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${fmt(x,{weekday:"long",day:"numeric",month:"long"})}"${k>t||off?" disabled":""}><small>${fmt(x,{weekday:"short"}).slice(0,1)}</small><span>${on?"✓":""}</span></button>`}).join("")}</div><div class="sbadge${s?" act":""}">${s}d</div></div>`}).join("");
 }
 function renderManage(){
