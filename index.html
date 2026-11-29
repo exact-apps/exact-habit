@@ -26,9 +26,11 @@ button{cursor:pointer}
 .live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.12em}
 .dot{width:6px;height:6px;background:var(--accent);border-radius:50%}
 .tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.tab-btn{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:9px}
+.tab-btn{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:9px;transition:background-color .22s ease,color .22s ease,transform .22s ease}
 .tab-btn:hover{color:var(--text)}
-.tab-btn[aria-selected=true]{background:var(--accent);color:var(--accent-fg)}
+.tab-btn[aria-selected=true]{background:var(--accent);color:var(--accent-fg);animation:tab-select .28s ease-out}
+@keyframes tab-select{0%{transform:scale(.94);opacity:.72}65%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tab-btn{transition:none}.tab-btn[aria-selected=true]{animation:none}}
 .hero{text-align:center;margin:0 0 24px}
 .hero h1{font-size:clamp(26px,4.5vw,38px);letter-spacing:-.04em;margin:0 0 6px}
 .hero p{color:var(--muted);margin:0;font-size:13px}
