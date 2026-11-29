@@ -148,9 +148,53 @@ textarea.field{width:100%;min-height:90px;margin-top:12px;font-family:ui-monospa
 .pbox{width:min(460px,100%)}
 .pscroll{max-height:min(58vh,480px)}
 .pick{font-size:26px}
+
+/* Phone-first refinements and mandatory sign-in gate */
+body.locked{min-height:100svh;display:grid;place-items:center;padding:20px 14px}
+body.locked .app> :not(#cloudPanel){display:none!important}
+body.locked #cloudPanel{width:min(520px,100%);margin:0!important;padding:24px}
+body.locked #cloudPanel .head{display:block}
+body.locked #cloudPanel .title{font-size:20px;margin-bottom:8px}
+body.locked #cloudAuthForm{display:grid;grid-template-columns:1fr;gap:10px}
+body.locked #cloudAuthForm .btn{min-height:48px}
+body.locked #cloudMessage{line-height:1.5}
+button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:620px){
+ body{padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))}
+ .app{width:100%}
+ .top{gap:12px;margin-bottom:20px}
+ .brand{font-size:11px}
+ .tabs{display:flex;width:100%;order:3}
+ .tab-btn{flex:1;min-height:44px;padding:10px 6px;font-size:10px}
+ .live{font-size:10px}
+ .hero{margin-bottom:18px}
+ .hero h1{font-size:29px}
+ .panel{border-radius:17px;padding:16px}
+ .quick-add{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px}
+ .quick-add .field{width:100%;min-height:48px;font-size:16px}
+ .quick-add button[type=submit]{grid-column:1/-1;width:100%;min-height:48px}
+ .ibtn{width:54px;height:48px}
+ .row{padding:12px 10px;gap:8px}
+ .cells{gap:5px}
+ .cell{height:48px;border-radius:10px}
+ .sbadge{font-size:11px}
+ .ctrl{gap:8px}
+ .ctrl .select,.ctrl .field{min-height:46px;font-size:16px}
+ .ctrl .btn,.head>.btn,.mrow .btn{min-height:42px}
+ .mrow{grid-template-columns:48px minmax(0,1fr);gap:8px}
+ .mrow .acts{grid-column:1/-1;justify-content:flex-end}
+ .mrow small{grid-column:1/-1}
+ .sched{grid-column:1/-1}
+ .colors{gap:8px}
+ .color{padding:9px}
+ .toast{width:calc(100% - 24px);justify-content:space-between;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .pbox{max-height:90svh;display:flex;flex-direction:column}
+ .pscroll{max-height:55svh}
+}
+@media(min-width:621px){body.locked{padding:28px}}
 </style>
 </head>
-<body>
+<body class="locked">
 <main class="app">
 <header class="top">
   <div class="brand"><span class="brand-mark">✦</span><span>EXACT HABIT</span></div>
@@ -248,6 +292,7 @@ textarea.field{width:100%;min-height:90px;margin-top:12px;font-family:ui-monospa
 <div class="picker hidden" id="picker" role="dialog" aria-modal="true" aria-label="Choose an icon"><div class="pbox"><div class="head"><h2 class="title" style="margin:0">Choose an icon</h2><button class="btn" id="pclose" type="button">Close</button></div><div class="pscroll" id="pgrid"></div><form class="quick-add" id="pform" style="margin:14px 0 0"><input class="field" id="pcustom" maxlength="8" placeholder="Or type your own: an emoji or letter" aria-label="Custom icon"><button class="btn primary" type="submit">Use</button></form></div></div>
 <div class="toast hidden" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="undo">Undo</button></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
 "use strict";
@@ -377,6 +422,7 @@ function queueCloudSave(){
 }
 async function syncCloudAccount(user){
   cloudUser=user||null;
+  if(!cloudUser){document.body.classList.add("locked");return}
   $("cloudAuthForm").classList.toggle("hidden",!!cloudUser);
   $("cloudLogout").classList.toggle("hidden",!cloudUser);
   if(!cloudUser){cloudStatus("Sign in or create an account to sync your habits across devices.");return}
@@ -390,11 +436,13 @@ async function syncCloudAccount(user){
     theme();render();
     cloudStatus("Cloud sync is on for "+cloudUser.email+".");
     cloudMessage("Your habits were loaded from the cloud.");
+    document.body.classList.remove("locked");
   }else{
     const {error:saveError}=await cloud.from("app_data").upsert({user_id:cloudUser.id,app_key:"exact-habit",data:S},{onConflict:"user_id,app_key"});
     if(saveError)cloudMessage("Could not create your cloud backup: "+saveError.message);
     else cloudMessage("Your existing habits have been backed up to the cloud.");
     cloudStatus("Cloud sync is on for "+cloudUser.email+".");
+    document.body.classList.remove("locked");
   }
   cloudLoading=false;
 }
@@ -411,7 +459,7 @@ async function cloudSignIn(mode){
 }
 $("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();cloudSignIn("login")});
 $("cloudSignup").onclick=()=>cloudSignIn("signup");
-$("cloudLogout").onclick=async()=>{await cloud.auth.signOut();cloudUser=null;$("cloudAuthForm").classList.remove("hidden");$("cloudLogout").classList.add("hidden");cloudStatus("Signed out. Your habits remain saved on this device.");cloudMessage("")};
+$("cloudLogout").onclick=async()=>{await cloud.auth.signOut();cloudUser=null;S={habits:[],opts:{sound:true,tone:"chime",sortDone:false},colors:{...PRESETS.noir}};try{localStorage.removeItem(KEY)}catch(e){};theme();render();document.body.classList.add("locked");$("cloudAuthForm").classList.remove("hidden");$("cloudLogout").classList.add("hidden");cloudStatus("Signed out. Your habits remain saved on this device.");cloudMessage("")};
 cloud.auth.onAuthStateChange((event,session)=>{setTimeout(()=>syncCloudAccount(session&&session.user),0)});
 
 /* stats */
