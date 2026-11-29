@@ -149,15 +149,7 @@ textarea.field{width:100%;min-height:90px;margin-top:12px;font-family:ui-monospa
 .pscroll{max-height:min(58vh,480px)}
 .pick{font-size:26px}
 
-/* Phone-first refinements and mandatory sign-in gate */
-body.locked{min-height:100svh;display:grid;place-items:center;padding:20px 14px}
-body.locked .app> :not(#cloudPanel){display:none!important}
-body.locked #cloudPanel{width:min(520px,100%);margin:0!important;padding:24px}
-body.locked #cloudPanel .head{display:block}
-body.locked #cloudPanel .title{font-size:20px;margin-bottom:8px}
-body.locked #cloudAuthForm{display:grid;grid-template-columns:1fr;gap:10px}
-body.locked #cloudAuthForm .btn{min-height:48px}
-body.locked #cloudMessage{line-height:1.5}
+/* Phone-first refinements */
 button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-width:620px){
  body{padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))}
@@ -191,10 +183,10 @@ button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;
  .pbox{max-height:90svh;display:flex;flex-direction:column}
  .pscroll{max-height:55svh}
 }
-@media(min-width:621px){body.locked{padding:28px}}
+
 </style>
 </head>
-<body class="locked">
+<body>
 <main class="app">
 <header class="top">
   <div class="brand"><span class="brand-mark">✦</span><span>EXACT HABIT</span></div>
@@ -208,7 +200,7 @@ button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;
 <section class="hero"><h1>Every day, accounted for.</h1><p id="today"></p></section>
 
 
-<section class="panel" id="cloudPanel" style="margin-bottom:18px">
+<section class="panel hidden" id="cloudPanel" style="margin-bottom:18px">
   <div class="head"><div><h2 class="title">Cloud sync</h2><p class="desc" id="cloudStatus">Sign in or create an account to sync your habits across devices.</p></div><button class="btn hidden" id="cloudLogout" type="button">Sign out</button></div>
   <form class="ctrl" id="cloudAuthForm">
     <input class="field" id="cloudEmail" type="email" autocomplete="email" required placeholder="Email address" aria-label="Email address">
@@ -423,7 +415,7 @@ function queueCloudSave(){
 }
 async function syncCloudAccount(user){
   cloudUser=user||null;
-  if(!cloudUser){document.body.classList.add("locked");return}
+  if(!cloudUser)return;
   $("cloudAuthForm").classList.toggle("hidden",!!cloudUser);
   $("cloudLogout").classList.toggle("hidden",!cloudUser);
   if(!cloudUser){cloudStatus("Sign in or create an account to sync your habits across devices.");return}
@@ -437,13 +429,11 @@ async function syncCloudAccount(user){
     theme();render();
     cloudStatus("Cloud sync is on for "+cloudUser.email+".");
     cloudMessage("Your habits were loaded from the cloud.");
-    document.body.classList.remove("locked");
   }else{
     const {error:saveError}=await cloud.from("app_data").upsert({user_id:cloudUser.id,app_key:"exact-habit",data:S},{onConflict:"user_id,app_key"});
     if(saveError)cloudMessage("Could not create your cloud backup: "+saveError.message);
     else cloudMessage("Your existing habits have been backed up to the cloud.");
     cloudStatus("Cloud sync is on for "+cloudUser.email+".");
-    document.body.classList.remove("locked");
   }
   cloudLoading=false;
 }
@@ -460,7 +450,7 @@ async function cloudSignIn(mode){
 }
 $("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();cloudSignIn("login")});
 $("cloudSignup").onclick=()=>cloudSignIn("signup");
-$("cloudLogout").onclick=async()=>{await cloud.auth.signOut();cloudUser=null;S={habits:[],opts:{sound:true,tone:"chime",sortDone:false},colors:{...PRESETS.noir}};try{localStorage.removeItem(KEY)}catch(e){};theme();render();document.body.classList.add("locked");$("cloudAuthForm").classList.remove("hidden");$("cloudLogout").classList.add("hidden");cloudStatus("Signed out. Your habits remain saved on this device.");cloudMessage("")};
+$("cloudLogout").onclick=async()=>{await cloud.auth.signOut();cloudUser=null;S={habits:[],opts:{sound:true,tone:"chime",sortDone:false},colors:{...PRESETS.noir}};try{localStorage.removeItem(KEY)}catch(e){};theme();render();$("cloudAuthForm").classList.remove("hidden");$("cloudLogout").classList.add("hidden");cloudStatus("Signed out. Your habits remain saved on this device.");cloudMessage("")};
 cloud.auth.onAuthStateChange((event,session)=>{setTimeout(()=>syncCloudAccount(session&&session.user),0)});
 
 /* stats */
