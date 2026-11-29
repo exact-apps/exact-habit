@@ -31,8 +31,9 @@ Send authenticated requests with `Authorization: Bearer <token>`. App keys are l
 4. Copy `.env.example` to `.env`. Set a long random `JWT_SECRET`, a strong unique `POSTGRES_PASSWORD`, and your real frontend origins in `ALLOWED_ORIGINS`.
 5. Set `POSTGRES_PASSWORD` in `.env` too. Keep `.env` private; never commit it.
 6. Run `docker compose up -d --build`.
-7. Put a TLS reverse proxy (Caddy or Nginx) in front of port 3000 and expose only HTTPS (80/443). Do not expose PostgreSQL (5432) publicly.
-8. Configure automated encrypted off-server database backups and test restoring them before using real customer data.
+7. Point your domain's DNS A record at the VPS public IPv4 address and set `DOMAIN` in `.env` to that hostname.
+8. Run `docker compose up -d --build`. Caddy in the Compose stack obtains and renews HTTPS certificates automatically. Only ports 80 and 443 are published; PostgreSQL and the API are not exposed directly.
+9. Configure automated encrypted off-server database backups and test restoring them before using real customer data.
 
 The compose file is a starter deployment. For a public production service, use HTTPS, a firewall, SSH keys, OS/security updates, monitoring, backups, and a domain name. Do not open port 3000 directly to the internet without TLS.
 
