@@ -1,15 +1,17 @@
-# Exact Habit backend setup
+# Exact Habit shared backend setup
 
-Exact Habit uses Supabase Auth plus a per-user JSONB row in `public.exact_habit_data`.
+Exact Habit uses Supabase Auth and stores each user's app data in the shared `public.app_data` table. The app identifies its row with `app_key = 'exact-habit'`.
 
 ## Database
 
-Run `schema.sql` in the Supabase project's SQL Editor. Row Level Security is enabled; authenticated users can only read and write the row whose `user_id` matches `auth.uid()`.
+Run `shared-app-data.sql` in the Supabase project's SQL Editor. Row Level Security is enabled; authenticated users can only read and write rows whose `user_id` matches `auth.uid()`.
 
-## Required project details
+## Frontend configuration
 
-The website needs the Supabase project URL and the publishable (or legacy anon) key. These are public client configuration values; never put a service-role key in the website.
+The website uses the Supabase Project URL and publishable key (or legacy anon key). These are public client configuration values. Never put a service-role key or secret key in browser code.
 
-## Frontend integration status
+## Sign-in and cloud sync
 
-The current `index.html` remains the original localStorage-only app. It must be wired to Supabase Auth and this table after a Supabase project is connected and its URL/key are available. Do not claim cloud sync is active until sign-in, read, and write flows have been tested.
+The app includes email/password sign-in and account creation. After a user signs in, it loads their `exact-habit` row from `public.app_data`. If no row exists yet, it backs up the current device data. Subsequent app changes are saved to the cloud.
+
+Email confirmation may need to be completed before a newly created account can sign in, depending on the Supabase Auth settings.
