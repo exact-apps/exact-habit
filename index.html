@@ -22,7 +22,7 @@ button{cursor:pointer}
 .top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 32px));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0;padding:12px 0;background:var(--bg)}
 .app{padding-top:76px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;font-size:12px}
-.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:15px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:#050505;color:#fff;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:15px}
 .live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.12em}
 .dot{width:6px;height:6px;background:var(--accent);border-radius:50%}
 .tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
@@ -196,7 +196,7 @@ button,.btn,.tab-btn,.cell,.dchip,.pick{-webkit-tap-highlight-color:transparent;
 <body>
 <main class="app">
 <header class="top">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="m4.5 7 2 2 3.5-4M15 7h14M15 16h14M15 25h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="12" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="m4.5 16 2 2 3.5-4M3 24h8v5H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span>EXACT HABIT</span></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 5.5v21M13 5.5v21M19 5.5v21M25 5.5v21M4.5 22.5 27.5 10" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>EXACT HABIT</span></div>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab-btn" role="tab" type="button" data-tab="tracker" aria-selected="true">Tracker</button>
     <button class="tab-btn" role="tab" type="button" data-tab="insights" aria-selected="false">Insights</button>
