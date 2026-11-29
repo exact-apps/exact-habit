@@ -163,7 +163,18 @@ textarea.field{width:100%;min-height:90px;margin-top:12px;font-family:ui-monospa
 </header>
 <section class="hero"><h1>Every day, accounted for.</h1><p id="today"></p></section>
 
-<section class="panel" id="p-tracker" role="tabpanel">
+
+<section class="panel" id="cloudPanel" style="margin-bottom:18px">
+  <div class="head"><div><h2 class="title">Cloud sync</h2><p class="desc" id="cloudStatus">Sign in or create an account to sync your habits across devices.</p></div><button class="btn hidden" id="cloudLogout" type="button">Sign out</button></div>
+  <form class="ctrl" id="cloudAuthForm">
+    <input class="field" id="cloudEmail" type="email" autocomplete="email" required placeholder="Email address" aria-label="Email address">
+    <input class="field" id="cloudPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Password (at least 6 characters)" aria-label="Password">
+    <button class="btn primary" type="submit" id="cloudLogin">Sign in</button>
+    <button class="btn" type="button" id="cloudSignup">Create account</button>
+  </form>
+  <div class="msg" id="cloudMessage" role="status"></div>
+</section>
+\n<section class="panel" id="p-tracker" role="tabpanel">
   <div class="status" id="status">Daily check-in</div>
   <div class="metrics">
     <div class="metric"><b id="mPct">0%</b><span>Today</span></div>
@@ -241,6 +252,10 @@ textarea.field{width:100%;min-height:90px;margin-top:12px;font-family:ui-monospa
 (()=>{
 "use strict";
 const KEY="exact-habit-v2",$=id=>document.getElementById(id);
+const SUPABASE_URL="https://msehwmlculekrdqipwxo.supabase.co";
+const SUPABASE_KEY="sb_publishable_D77LVf2S2VzpHeiPDLiX9Q_WSYm8jL7";
+const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cloudUser=null,cloudTimer=null,cloudLoading=false;
 const SVG={
 target:"c12,12,9;c12,12,5;~c12,12,1.6",
 check:"~c12,12,9;M8 12.5l2.7 2.7L16 9.5",
@@ -347,7 +362,58 @@ function load(o){
   if(o.colors)CK.forEach(k=>{S.colors[k]=/^#[0-9a-f]{6}$/i.test(o.colors[k]||"")?o.colors[k]:PRESETS.noir[k]});
 }
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)load(o)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};queueCloudSave()};
+function cloudMessage(t){$("cloudMessage").textContent=t}
+function cloudStatus(t){$("cloudStatus").textContent=t}
+function queueCloudSave(){
+  if(!cloudUser||cloudLoading)return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(async()=>{
+    const snapshot=JSON.parse(JSON.stringify(S));
+    const {error}=await cloud.from("app_data").upsert({user_id:cloudUser.id,app_key:"exact-habit",data:snapshot},{onConflict:"user_id,app_key"});
+    if(error)cloudMessage("Cloud save failed: "+error.message);
+    else cloudMessage("Synced to your account.");
+  },700);
+}
+async function syncCloudAccount(user){
+  cloudUser=user||null;
+  $("cloudAuthForm").classList.toggle("hidden",!!cloudUser);
+  $("cloudLogout").classList.toggle("hidden",!cloudUser);
+  if(!cloudUser){cloudStatus("Sign in or create an account to sync your habits across devices.");return}
+  cloudStatus("Signed in as "+cloudUser.email+". Checking your cloud data…");
+  cloudLoading=true;
+  const {data,error}=await cloud.from("app_data").select("data").eq("user_id",cloudUser.id).eq("app_key","exact-habit").maybeSingle();
+  if(error){cloudLoading=false;cloudStatus("Signed in, but cloud data could not be loaded.");cloudMessage(error.message);return}
+  if(data&&data.data){
+    load(data.data);
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    theme();render();
+    cloudStatus("Cloud sync is on for "+cloudUser.email+".");
+    cloudMessage("Your habits were loaded from the cloud.");
+  }else{
+    const {error:saveError}=await cloud.from("app_data").upsert({user_id:cloudUser.id,app_key:"exact-habit",data:S},{onConflict:"user_id,app_key"});
+    if(saveError)cloudMessage("Could not create your cloud backup: "+saveError.message);
+    else cloudMessage("Your existing habits have been backed up to the cloud.");
+    cloudStatus("Cloud sync is on for "+cloudUser.email+".");
+  }
+  cloudLoading=false;
+}
+async function cloudSignIn(mode){
+  const email=$("cloudEmail").value.trim(),password=$("cloudPassword").value;
+  if(!email||!password){cloudMessage("Enter your email and password.");return}
+  cloudMessage(mode==="signup"?"Creating your account…":"Signing in…");
+  const result=mode==="signup"
+    ?await cloud.auth.signUp({email,password})
+    :await cloud.auth.signInWithPassword({email,password});
+  if(result.error){cloudMessage(result.error.message);return}
+  if(mode==="signup"&&!result.data.session){cloudMessage("Account created. Check your email for a confirmation link, then return here and sign in.");return}
+  if(result.data.session)await syncCloudAccount(result.data.user);
+}
+$("cloudAuthForm").addEventListener("submit",e=>{e.preventDefault();cloudSignIn("login")});
+$("cloudSignup").onclick=()=>cloudSignIn("signup");
+$("cloudLogout").onclick=async()=>{await cloud.auth.signOut();cloudUser=null;$("cloudAuthForm").classList.remove("hidden");$("cloudLogout").classList.add("hidden");cloudStatus("Signed out. Your habits remain saved on this device.");cloudMessage("")};
+cloud.auth.onAuthStateChange((event,session)=>{setTimeout(()=>syncCloudAccount(session&&session.user),0)});
+
 /* stats */
 function streak(h){const s=new Set(h.days);let n=0;for(let i=0;i<3700;i++){const k=iso(add(new Date(),-i));if(s.has(k)){n++;continue}if(!due(h,k)||i===0)continue;break}return n}
 function best(h){if(!h.days.length)return 0;const s=new Set(h.days),a=[...s].sort(),p=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};let b=0,c=0;for(let d=p(a[0]),e=p(a[a.length-1]);d<=e;d=add(d,1)){const k=iso(d);if(s.has(k)){c++;if(c>b)b=c}else if(due(h,k))c=0}return b}
